@@ -1,0 +1,126 @@
+/*
+ * CareerPath Solutions – Job Offer Evaluation Tool
+ * Tailwind CSS source. Edit this file (or Tailwind classes in index.html),
+ * then rebuild the committed stylesheet with:  npm run build:css
+ */
+@import "tailwindcss";
+
+@source "../index.html";
+
+@theme {
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    /* CareerPath brand navy/blue */
+    --color-brand-50: #eef4fb;
+    --color-brand-100: #d8e5f5;
+    --color-brand-200: #b3cbeb;
+    --color-brand-600: #1f5fa8;
+    --color-brand-700: #1a4f8c;
+    --color-brand-800: #153f70;
+    --color-brand-900: #0f2a4a;
+    --color-brand-950: #0a1d34;
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-slate-100 text-slate-800 antialiased;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand-600;
+    }
+}
+
+@layer components {
+    /* white content card */
+    .cp-card {
+        @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+    }
+
+    .cp-label {
+        @apply mb-1.5 block text-sm font-medium text-slate-800;
+    }
+
+    .cp-hint {
+        @apply text-xs leading-5 text-slate-600;
+    }
+
+    .cp-input {
+        @apply block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 shadow-xs transition-colors placeholder:text-slate-500 hover:border-slate-400 focus:border-brand-600 focus:outline-2 focus:outline-offset-0 focus:outline-brand-600/30 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600 sm:text-sm;
+    }
+
+    .cp-range {
+        @apply h-6 w-full cursor-pointer accent-brand-600;
+    }
+
+    .cp-checkbox {
+        @apply size-5 cursor-pointer rounded border-slate-400 accent-brand-600;
+    }
+
+    /* a group of related fields inside an offer card */
+    .cp-group {
+        @apply space-y-4 border-t border-slate-200 pt-2;
+    }
+
+    .cp-group-title {
+        @apply pr-3 text-sm font-semibold text-slate-900;
+    }
+
+    .cp-btn-primary {
+        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-brand-700 px-6 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-800 focus-visible:outline-brand-700 active:bg-brand-900;
+    }
+
+    .cp-btn-secondary {
+        @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-xs transition-colors hover:bg-slate-50;
+    }
+
+    .cp-btn-add {
+        @apply inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-dashed border-slate-400 px-3 py-2 text-sm font-medium text-brand-700 transition-colors hover:border-brand-600 hover:bg-brand-50;
+    }
+
+    .cp-btn-remove {
+        @apply inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-slate-700 underline underline-offset-2 hover:bg-slate-100 hover:text-slate-900;
+    }
+
+    .cp-th {
+        @apply border-b border-slate-200 px-4 py-3 text-left text-sm font-semibold text-slate-700;
+    }
+
+    .cp-td {
+        @apply border-b border-slate-200 px-4 py-3 align-top text-slate-900 tabular-nums;
+    }
+
+    .cp-td-metric {
+        @apply border-b border-slate-200 px-4 py-3 align-top font-medium text-slate-700;
+    }
+
+    .cp-section-row th {
+        @apply border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-left text-sm font-semibold text-brand-900;
+    }
+}
+
+/* phones: stack table rows into cards so each category shows Job 1 above Job 2 */
+@media (max-width: 639px) {
+    .stack-table thead { display: none; }
+    .stack-table, .stack-table tbody, .stack-table tr { display: block; width: 100%; }
+    .stack-table tr { border: 1px solid var(--color-slate-200); border-radius: 0.75rem; margin-bottom: 0.75rem; overflow: hidden; background: #fff; }
+    .stack-table td, .stack-table th { display: block; border: 0; }
+    .stack-table td:first-child:not([colspan]) { background: var(--color-slate-50); color: var(--color-slate-900); font-weight: 600; }
+    .stack-table td[data-label]::before { content: attr(data-label); display: block; font-size: 0.75rem; font-weight: 600; color: var(--color-slate-600); }
+    .stack-table td[data-job="1"]::before { color: var(--color-brand-700); }
+    .stack-table td[data-job="2"]::before { color: var(--color-teal-800); }
+    .stack-table td[data-job="2"] { border-top: 1px solid var(--color-slate-200); }
+    .stack-table tr.stack-section { border: 0; background: transparent; margin: 1.25rem 0 0.5rem; }
+    .stack-table tr.stack-section th { background: transparent; padding: 0; font-size: 1rem; }
+    /* short numeric rows: label on the left, value on the right */
+    .stack-table.stack-inline td[data-label] { display: flex; justify-content: space-between; gap: 1rem; text-align: right; }
+    .stack-table.stack-inline td[data-label]::before { display: inline; text-align: left; font-size: 0.875rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+}
