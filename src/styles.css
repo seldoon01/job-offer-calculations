@@ -10,15 +10,15 @@
 @theme {
     --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-    /* CareerPath brand navy/blue */
-    --color-brand-50: #eef4fb;
-    --color-brand-100: #d8e5f5;
-    --color-brand-200: #b3cbeb;
-    --color-brand-600: #1f5fa8;
-    --color-brand-700: #1a4f8c;
-    --color-brand-800: #153f70;
-    --color-brand-900: #0f2a4a;
-    --color-brand-950: #0a1d34;
+    /* CareerPath brand blue (bright) */
+    --color-brand-50: #eff6ff;
+    --color-brand-100: #dbeafe;
+    --color-brand-200: #bfdbfe;
+    --color-brand-500: #3b82f6;
+    --color-brand-600: #2563eb;
+    --color-brand-700: #1d4ed8;
+    --color-brand-800: #1e40af;
+    --color-brand-900: #1e3a8a;
 }
 
 @layer base {
@@ -27,7 +27,7 @@
     }
 
     body {
-        @apply bg-slate-100 text-slate-800 antialiased;
+        @apply bg-slate-50 text-slate-800 antialiased;
     }
 
     :focus-visible {
@@ -71,7 +71,7 @@
     }
 
     .cp-btn-primary {
-        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-brand-700 px-6 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-800 focus-visible:outline-brand-700 active:bg-brand-900;
+        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-brand-600 active:bg-brand-800;
     }
 
     .cp-btn-secondary {
@@ -99,7 +99,7 @@
     }
 
     .cp-section-row th {
-        @apply border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-left text-sm font-semibold text-brand-900;
+        @apply border-b border-slate-200 bg-brand-50 px-4 py-2.5 text-left text-sm font-semibold text-brand-800;
     }
 }
 
@@ -112,7 +112,7 @@
     .stack-table td:first-child:not([colspan]) { background: var(--color-slate-50); color: var(--color-slate-900); font-weight: 600; }
     .stack-table td[data-label]::before { content: attr(data-label); display: block; font-size: 0.75rem; font-weight: 600; color: var(--color-slate-600); }
     .stack-table td[data-job="1"]::before { color: var(--color-brand-700); }
-    .stack-table td[data-job="2"]::before { color: var(--color-teal-800); }
+    .stack-table td[data-job="2"]::before { color: var(--color-teal-700); }
     .stack-table td[data-job="2"] { border-top: 1px solid var(--color-slate-200); }
     .stack-table tr.stack-section { border: 0; background: transparent; margin: 1.25rem 0 0.5rem; }
     .stack-table tr.stack-section th { background: transparent; padding: 0; font-size: 1rem; }
