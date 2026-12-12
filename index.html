@@ -521,48 +521,54 @@
             return job.wellnessDetails ? `Yes – ${job.wellnessDetails}` : 'Yes';
         }
 
+        // label an offer for the comparison text, e.g. "Job 1 (Acme – Systems Engineer)"
+        function describeJobLabel(jobNumber, job) {
+            const details = [job.company.trim(), job.title.trim()].filter(Boolean).join(' – ');
+            return details ? `Job ${jobNumber} (${details})` : `Job ${jobNumber}`;
+        }
+
         // compare PTO, treating 365 days as unlimited
-        function describePtoDifference(job1Days, job2Days) {
+        function describePtoDifference(job1Days, job2Days, jobLabels) {
             const unlimited1 = isUnlimitedPto(job1Days);
             const unlimited2 = isUnlimitedPto(job2Days);
             if (unlimited1 && unlimited2) {
                 return 'PTO: both offers have unlimited PTO.';
             }
             if (unlimited1 || unlimited2) {
-                return `PTO: ${unlimited1 ? 'Job 1' : 'Job 2'} offers unlimited PTO.`;
+                return `PTO: ${unlimited1 ? jobLabels[0] : jobLabels[1]} offers unlimited PTO.`;
             }
-            return describeDifference(job1Days, job2Days, 'PTO', (days) => `${days} days`);
+            return describeDifference(job1Days, job2Days, 'PTO', (days) => `${days} days`, jobLabels);
         }
 
         // compare 401(k) match, noting when an offer left it blank
-        function describeMatchDifference(job1Match, job2Match) {
+        function describeMatchDifference(job1Match, job2Match, jobLabels) {
             if (job1Match === null && job2Match === null) {
                 return '401(k) match: not provided for either offer.';
             }
             if (job1Match === null || job2Match === null) {
-                return `401(k) match: not provided for ${job1Match === null ? 'Job 1' : 'Job 2'}.`;
+                return `401(k) match: not provided for ${job1Match === null ? jobLabels[0] : jobLabels[1]}.`;
             }
             return describeDifference(job1Match, job2Match, '401(k) match',
-                (points) => `${Number(points.toFixed(2))} percentage points`);
+                (points) => `${Number(points.toFixed(2))} percentage points`, jobLabels);
         }
 
         // remote work options are not ranked, so only say whether they differ
-        function describeWorktypeDifference(job1Worktype, job2Worktype) {
+        function describeWorktypeDifference(job1Worktype, job2Worktype, jobLabels) {
             if (job1Worktype === job2Worktype) {
                 return `Remote work: both offers are ${job1Worktype}.`;
             }
-            return `Remote work: Job 1 is ${job1Worktype}; Job 2 is ${job2Worktype}.`;
+            return `Remote work: ${jobLabels[0]} is ${job1Worktype}; ${jobLabels[1]} is ${job2Worktype}.`;
         }
 
         // say which offers include a wellness stipend
-        function describeWellnessDifference(job1Wellness, job2Wellness) {
+        function describeWellnessDifference(job1Wellness, job2Wellness, jobLabels) {
             if (job1Wellness && job2Wellness) {
                 return 'Wellness stipend: both offers include one.';
             }
             if (!job1Wellness && !job2Wellness) {
                 return 'Wellness stipend: neither offer includes one.';
             }
-            return `Wellness stipend: only ${job1Wellness ? 'Job 1' : 'Job 2'} includes one.`;
+            return `Wellness stipend: only ${job1Wellness ? jobLabels[0] : jobLabels[1]} includes one.`;
         }
 
         // format numbers for the comparison table
@@ -644,12 +650,12 @@
         }
 
         // show whether job 1 or job 2 offers more of a metric
-        function describeDifference(job1Amount, job2Amount, label, formatValue) {
+        function describeDifference(job1Amount, job2Amount, label, formatValue, jobLabels) {
             const difference = calculateDifference(job1Amount, job2Amount);
             if (Math.abs(difference) < 0.00001) {
                 return `${label}: both offers are equal.`;
             }
-            const betterJob = difference > 0 ? 'Job 2' : 'Job 1';
+            const betterJob = difference > 0 ? jobLabels[1] : jobLabels[0];
             return `${label}: ${betterJob} offers ${formatValue(Math.abs(difference))} more.`;
         }
 
@@ -680,6 +686,7 @@
             const total2 = calculateTotalCompensation(job2.salary, job2.bonus, job2.stock);
             const net1 = calculateAfterTaxIncome(total1, job1.stateRate);
             const net2 = calculateAfterTaxIncome(total2, job2.stateRate);
+            const jobLabels = [describeJobLabel(1, job1), describeJobLabel(2, job2)];
 
             // display details and calculated values for each offer
             [job1, job2].forEach((job, index) => {
@@ -711,26 +718,26 @@
 
             // compare salary, total compensation, and days off
             document.getElementById('salary-difference').textContent =
-                describeDifference(job1.salary, job2.salary, 'Base salary', formatCurrency);
+                describeDifference(job1.salary, job2.salary, 'Base salary', formatCurrency, jobLabels);
 
             document.getElementById('compensation-difference').textContent =
-                describeDifference(total1, total2, 'Total annual compensation', formatCurrency);
+                describeDifference(total1, total2, 'Total annual compensation', formatCurrency, jobLabels);
 
             document.getElementById('net-difference').textContent =
-                describeDifference(net1, net2, 'Estimated after-tax compensation', formatCurrency);
+                describeDifference(net1, net2, 'Estimated after-tax compensation', formatCurrency, jobLabels);
 
             document.getElementById('pto-difference').textContent =
-                describePtoDifference(job1.pto, job2.pto);
+                describePtoDifference(job1.pto, job2.pto, jobLabels);
 
             // compare the benefits and work-life fields that can be compared directly
             document.getElementById('match-difference').textContent =
-                describeMatchDifference(job1.match, job2.match);
+                describeMatchDifference(job1.match, job2.match, jobLabels);
 
             document.getElementById('worktype-difference').textContent =
-                describeWorktypeDifference(job1.worktype, job2.worktype);
+                describeWorktypeDifference(job1.worktype, job2.worktype, jobLabels);
 
             document.getElementById('wellness-difference').textContent =
-                describeWellnessDifference(job1.wellness, job2.wellness);
+                describeWellnessDifference(job1.wellness, job2.wellness, jobLabels);
 
             // reveal the comparison and scroll to it
             const results = document.getElementById('comparison-section');
