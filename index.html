@@ -5,6 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Job Offer Evaluation Tool</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* phones: stack table rows into cards so each category shows Job 1 above Job 2 */
+        @media (max-width: 639px) {
+            .stack-table thead { display: none; }
+            .stack-table, .stack-table tbody, .stack-table tr { display: block; width: 100%; }
+            .stack-table tr { border: 1px solid #e2e8f0; border-radius: 0.5rem; margin-bottom: 0.75rem; overflow: hidden; background: #fff; }
+            .stack-table td, .stack-table th { display: block; border: 0; }
+            .stack-table td:first-child:not([colspan]) { background: #f1f5f9; font-weight: 600; }
+            .stack-table td[data-label]::before { content: attr(data-label); display: block; font-size: 0.75rem; font-weight: 600; color: #475569; }
+            .stack-table td[data-job="1"]::before { color: #1d4ed8; }
+            .stack-table td[data-job="2"]::before { color: #047857; }
+            .stack-table td[data-job="2"] { border-top: 1px solid #e2e8f0; }
+            .stack-table tr.stack-section { border: 0; background: transparent; margin: 1.25rem 0 0.5rem; }
+            .stack-table tr.stack-section th { background: transparent; padding: 0; font-size: 1.05rem; }
+            /* short numeric rows: label on the left, value on the right */
+            .stack-table.stack-inline td[data-label] { display: flex; justify-content: space-between; gap: 1rem; text-align: right; }
+            .stack-table.stack-inline td[data-label]::before { display: inline; text-align: left; font-size: 0.875rem; }
+        }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen p-4 md:p-8">
     <main class="max-w-5xl mx-auto space-y-8">
@@ -251,7 +270,7 @@
                         <p class="text-sm text-slate-600">Updates as you edit salary and raise assumptions. Raises are estimates, not guaranteed employer offers.</p>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="w-full border-collapse text-left text-sm">
+                        <table class="stack-table stack-inline w-full border-collapse text-left text-sm">
                             <thead>
                                 <tr class="bg-slate-100">
                                     <th class="p-2 border">Service Year</th>
@@ -282,7 +301,7 @@
                 <button type="button" onclick="resetComparison()" class="text-sm text-slate-500 underline">Edit / Clear</button>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full border-collapse text-left">
+                <table id="comparison-table" class="stack-table w-full border-collapse text-left">
                     <thead>
                         <tr class="bg-slate-100">
                             <th class="p-3 border w-1/3">Metric</th>
@@ -291,26 +310,26 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr><td class="p-3 border">Company</td><td id="out-job1-company" class="p-3 border"></td><td id="out-job2-company" class="p-3 border"></td></tr>
-                        <tr class="bg-slate-50"><td class="p-3 border">Base Salary</td><td id="out-job1-salary" class="p-3 border"></td><td id="out-job2-salary" class="p-3 border"></td></tr>
-                        <tr><td class="p-3 border">Monthly Base Salary</td><td id="out-job1-monthly" class="p-3 border"></td><td id="out-job2-monthly" class="p-3 border"></td></tr>
-                        <tr class="bg-slate-50"><td class="p-3 border">Total Annual Compensation</td><td id="out-job1-total" class="p-3 border font-semibold"></td><td id="out-job2-total" class="p-3 border font-semibold"></td></tr>
-                        <tr><td class="p-3 border">Hourly Base Pay (40 hrs/week)</td><td id="out-job1-hourly" class="p-3 border"></td><td id="out-job2-hourly" class="p-3 border"></td></tr>
-                        <tr class="bg-slate-50"><td class="p-3 border">Estimated Annual After-Tax Compensation</td><td id="out-job1-net" class="p-3 border"></td><td id="out-job2-net" class="p-3 border"></td></tr>
+                        <tr><td class="p-3 border">Company</td><td data-job="1" data-label="Job 1" id="out-job1-company" class="p-3 border"></td><td data-job="2" data-label="Job 2" id="out-job2-company" class="p-3 border"></td></tr>
+                        <tr class="bg-slate-50"><td class="p-3 border">Base Salary</td><td data-job="1" data-label="Job 1" id="out-job1-salary" class="p-3 border"></td><td data-job="2" data-label="Job 2" id="out-job2-salary" class="p-3 border"></td></tr>
+                        <tr><td class="p-3 border">Monthly Base Salary</td><td data-job="1" data-label="Job 1" id="out-job1-monthly" class="p-3 border"></td><td data-job="2" data-label="Job 2" id="out-job2-monthly" class="p-3 border"></td></tr>
+                        <tr class="bg-slate-50"><td class="p-3 border">Total Annual Compensation</td><td data-job="1" data-label="Job 1" id="out-job1-total" class="p-3 border font-semibold"></td><td data-job="2" data-label="Job 2" id="out-job2-total" class="p-3 border font-semibold"></td></tr>
+                        <tr><td class="p-3 border">Hourly Base Pay (40 hrs/week)</td><td data-job="1" data-label="Job 1" id="out-job1-hourly" class="p-3 border"></td><td data-job="2" data-label="Job 2" id="out-job2-hourly" class="p-3 border"></td></tr>
+                        <tr class="bg-slate-50"><td class="p-3 border">Estimated Annual After-Tax Compensation</td><td data-job="1" data-label="Job 1" id="out-job1-net" class="p-3 border"></td><td data-job="2" data-label="Job 2" id="out-job2-net" class="p-3 border"></td></tr>
 
-                        <tr class="bg-slate-100"><th colspan="3" class="p-2 border text-left font-semibold">Benefits</th></tr>
-                        <tr><td class="p-3 border">Healthcare</td><td id="out-job1-healthcare" class="p-3 border"></td><td id="out-job2-healthcare" class="p-3 border"></td></tr>
-                        <tr class="bg-slate-50"><td class="p-3 border">401(k) Match</td><td id="out-job1-match" class="p-3 border"></td><td id="out-job2-match" class="p-3 border"></td></tr>
-                        <tr><td class="p-3 border">PTO Days</td><td id="out-job1-pto" class="p-3 border"></td><td id="out-job2-pto" class="p-3 border"></td></tr>
-                        <tr class="bg-slate-50"><td class="p-3 border">Estimated PTO Value (included in salary)</td><td id="out-job1-pto-value" class="p-3 border"></td><td id="out-job2-pto-value" class="p-3 border"></td></tr>
-                        <tr><td class="p-3 border">Remote Work</td><td id="out-job1-worktype" class="p-3 border"></td><td id="out-job2-worktype" class="p-3 border"></td></tr>
+                        <tr class="stack-section bg-slate-100"><th colspan="3" class="p-2 border text-left font-semibold">Benefits</th></tr>
+                        <tr><td class="p-3 border">Healthcare</td><td data-job="1" data-label="Job 1" id="out-job1-healthcare" class="p-3 border"></td><td data-job="2" data-label="Job 2" id="out-job2-healthcare" class="p-3 border"></td></tr>
+                        <tr class="bg-slate-50"><td class="p-3 border">401(k) Match</td><td data-job="1" data-label="Job 1" id="out-job1-match" class="p-3 border"></td><td data-job="2" data-label="Job 2" id="out-job2-match" class="p-3 border"></td></tr>
+                        <tr><td class="p-3 border">PTO Days</td><td data-job="1" data-label="Job 1" id="out-job1-pto" class="p-3 border"></td><td data-job="2" data-label="Job 2" id="out-job2-pto" class="p-3 border"></td></tr>
+                        <tr class="bg-slate-50"><td class="p-3 border">Estimated PTO Value (included in salary)</td><td data-job="1" data-label="Job 1" id="out-job1-pto-value" class="p-3 border"></td><td data-job="2" data-label="Job 2" id="out-job2-pto-value" class="p-3 border"></td></tr>
+                        <tr><td class="p-3 border">Remote Work</td><td data-job="1" data-label="Job 1" id="out-job1-worktype" class="p-3 border"></td><td data-job="2" data-label="Job 2" id="out-job2-worktype" class="p-3 border"></td></tr>
 
-                        <tr class="bg-slate-100"><th colspan="3" class="p-2 border text-left font-semibold">Work-Life Balance</th></tr>
-                        <tr><td class="p-3 border">Total Work Hours Expected</td><td id="out-job1-hours" class="p-3 border"></td><td id="out-job2-hours" class="p-3 border"></td></tr>
-                        <tr class="bg-slate-50"><td class="p-3 border">Wellness Stipend</td><td id="out-job1-wellness" class="p-3 border"></td><td id="out-job2-wellness" class="p-3 border"></td></tr>
+                        <tr class="stack-section bg-slate-100"><th colspan="3" class="p-2 border text-left font-semibold">Work-Life Balance</th></tr>
+                        <tr><td class="p-3 border">Total Work Hours Expected</td><td data-job="1" data-label="Job 1" id="out-job1-hours" class="p-3 border"></td><td data-job="2" data-label="Job 2" id="out-job2-hours" class="p-3 border"></td></tr>
+                        <tr class="bg-slate-50"><td class="p-3 border">Wellness Stipend</td><td data-job="1" data-label="Job 1" id="out-job1-wellness" class="p-3 border"></td><td data-job="2" data-label="Job 2" id="out-job2-wellness" class="p-3 border"></td></tr>
 
-                        <tr class="bg-slate-100"><th colspan="3" class="p-2 border text-left font-semibold">Career Growth</th></tr>
-                        <tr><td class="p-3 border">Career Growth Opportunities</td><td id="out-job1-growth" class="p-3 border whitespace-pre-line"></td><td id="out-job2-growth" class="p-3 border whitespace-pre-line"></td></tr>
+                        <tr class="stack-section bg-slate-100"><th colspan="3" class="p-2 border text-left font-semibold">Career Growth</th></tr>
+                        <tr><td class="p-3 border">Career Growth Opportunities</td><td data-job="1" data-label="Job 1" id="out-job1-growth" class="p-3 border whitespace-pre-line"></td><td data-job="2" data-label="Job 2" id="out-job2-growth" class="p-3 border whitespace-pre-line"></td></tr>
                     </tbody>
                 </table>
             </div>
@@ -647,6 +666,19 @@
                 return row;
             });
             rows.replaceChildren(...projectedRows);
+            labelCellsFromHeader(rows.closest('table'));
+        }
+
+        // on phones the header row is hidden, so copy each column's heading onto its cells
+        function labelCellsFromHeader(table) {
+            const headings = Array.from(table.tHead.rows[0].cells).map((cell) => cell.textContent.trim());
+            for (const row of table.tBodies[0].rows) {
+                Array.from(row.cells).forEach((cell, index) => {
+                    if (index > 0 && cell.colSpan === 1) {
+                        cell.dataset.label = headings[index];
+                    }
+                });
+            }
         }
 
         // show whether job 1 or job 2 offers more of a metric
@@ -714,6 +746,11 @@
                 put('hours', orNotProvided(job.hours));
                 put('wellness', describeWellness(job));
                 put('growth', orNotProvided(job.growth));
+
+                // on phones each value is stacked under its job's label
+                document.querySelectorAll(`#comparison-table [data-job="${number}"]`).forEach((cell) => {
+                    cell.dataset.label = job.title ? `Job ${number}: ${job.title}` : `Job ${number}`;
+                });
             });
 
             // compare salary, total compensation, and days off
