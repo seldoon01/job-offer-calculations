@@ -19,6 +19,17 @@
     --color-brand-700: #1d4ed8;
     --color-brand-800: #1e40af;
     --color-brand-900: #1e3a8a;
+
+    /* Font sizes follow the Display settings text-size slider (--text-scale, set on <html>).
+       Only text scales; spacing and box sizes stay put. Small text never drops below 12px. */
+    --text-xs: max(0.75rem, calc(0.75rem * var(--text-scale, 1)));
+    --text-sm: max(0.8125rem, calc(0.875rem * var(--text-scale, 1)));
+    --text-base: calc(1rem * var(--text-scale, 1));
+    --text-lg: calc(1.125rem * var(--text-scale, 1));
+    --text-xl: calc(1.25rem * var(--text-scale, 1));
+    --text-2xl: calc(1.5rem * var(--text-scale, 1));
+    --text-3xl: calc(1.875rem * var(--text-scale, 1));
+    --text-4xl: calc(2.25rem * var(--text-scale, 1));
 }
 
 @layer base {
@@ -27,11 +38,20 @@
     }
 
     body {
-        @apply bg-slate-50 text-slate-800 antialiased;
+        @apply text-slate-800 antialiased;
+        background-color: var(--page-bg);
+        font-size: var(--text-base);
+        transition: background-color 180ms ease, color 180ms ease;
     }
 
     :focus-visible {
         @apply outline-2 outline-offset-2 outline-brand-600;
+    }
+
+    /* Fieldsets default to min-content width, so a long <select> option at a large text
+       size would push the whole offer card wider than a phone screen. */
+    fieldset {
+        min-inline-size: 0;
     }
 }
 
@@ -98,6 +118,48 @@
         @apply border-b border-slate-200 px-4 py-3 align-top font-medium text-slate-700;
     }
 
+    /* Display settings panel */
+    .cp-setting {
+        @apply border-t border-slate-200 py-4;
+    }
+
+    .cp-icon-btn {
+        @apply inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900;
+    }
+
+    .cp-segment {
+        @apply min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 transition-colors hover:border-brand-600 aria-pressed:border-brand-600 aria-pressed:bg-brand-50 aria-pressed:font-semibold aria-pressed:text-brand-700 aria-pressed:ring-1 aria-pressed:ring-brand-600;
+    }
+
+    .cp-switch {
+        @apply relative inline-flex h-8 w-13 shrink-0;
+    }
+
+    .cp-switch input {
+        @apply absolute inset-0 z-10 m-0 size-full cursor-pointer opacity-0;
+    }
+
+    .cp-switch span {
+        @apply pointer-events-none absolute inset-0 rounded-full border-2 border-slate-500 bg-slate-100 transition-colors;
+    }
+
+    .cp-switch span::after {
+        @apply absolute top-1 left-1 size-5 rounded-full bg-slate-600 transition-transform;
+        content: "";
+    }
+
+    .cp-switch input:checked + span {
+        @apply border-brand-600 bg-brand-600;
+    }
+
+    .cp-switch input:checked + span::after {
+        @apply translate-x-5 bg-white;
+    }
+
+    .cp-switch input:focus-visible + span {
+        @apply outline-2 outline-offset-2 outline-brand-600;
+    }
+
     .cp-section-row th {
         @apply border-b border-slate-200 bg-brand-50 px-4 py-2.5 text-left text-sm font-semibold text-brand-800;
     }
@@ -107,7 +169,7 @@
 @media (max-width: 639px) {
     .stack-table thead { display: none; }
     .stack-table, .stack-table tbody, .stack-table tr { display: block; width: 100%; }
-    .stack-table tr { border: 1px solid var(--color-slate-200); border-radius: 0.75rem; margin-bottom: 0.75rem; overflow: hidden; background: #fff; }
+    .stack-table tr { border: 1px solid var(--color-slate-200); border-radius: 0.75rem; margin-bottom: 0.75rem; overflow: hidden; background: var(--color-white); }
     .stack-table td, .stack-table th { display: block; border: 0; }
     .stack-table td:first-child:not([colspan]) { background: var(--color-slate-50); color: var(--color-slate-900); font-weight: 600; }
     .stack-table td[data-label]::before { content: attr(data-label); display: block; font-size: 0.75rem; font-weight: 600; color: var(--color-slate-600); }
@@ -119,6 +181,97 @@
     /* short numeric rows: label on the left, value on the right */
     .stack-table.stack-inline td[data-label] { display: flex; justify-content: space-between; gap: 1rem; text-align: right; }
     .stack-table.stack-inline td[data-label]::before { display: inline; text-align: left; font-size: 0.875rem; }
+}
+
+/* ------------------------------------------------------------------
+ * Display settings (display-settings.js puts these classes on <html>)
+ * The site's classes all use the colour tokens below, so remapping the
+ * tokens re-themes the whole page. Every pair meets WCAG AA contrast.
+ * ------------------------------------------------------------------ */
+:root {
+    color-scheme: light;
+    --shade: 100; /* Background shade slider: 0 = darker, 100 = lighter */
+    --page-bg-lighter: #f8fafc;
+    --page-bg-darker: #cad5e2;
+    --page-bg: color-mix(in srgb, var(--page-bg-lighter) calc(var(--shade) * 1%), var(--page-bg-darker));
+}
+
+:root.dark {
+    color-scheme: dark;
+    --page-bg-lighter: #172033;
+    --page-bg-darker: #020618;
+    --color-white: #1d293d;
+    --color-slate-50: #243046;
+    --color-slate-100: #2b384f;
+    --color-slate-200: #45556c;
+    --color-slate-300: #62748e;
+    --color-slate-400: #90a1b9;
+    --color-slate-500: #90a1b9;
+    --color-slate-600: #cad5e2;
+    --color-slate-700: #e2e8f0;
+    --color-slate-800: #f1f5f9;
+    --color-slate-900: #f8fafc;
+    --color-brand-50: #172554;
+    --color-brand-500: #60a5fa;
+    --color-brand-600: #60a5fa;
+    --color-brand-700: #93c5fd;
+    --color-brand-800: #bfdbfe;
+    --color-brand-900: #dbeafe;
+    --color-teal-50: #042f2e;
+    --color-teal-500: #2dd4bf;
+    --color-teal-700: #5eead4;
+}
+
+:root.high-contrast {
+    --color-slate-200: #62748e;
+    --color-slate-300: #45556c;
+    --color-slate-400: #314158;
+    --color-slate-500: #314158;
+    --color-slate-600: #1d293d;
+    --color-slate-700: #0f172b;
+    --color-slate-800: #020618;
+    --color-slate-900: #000;
+    --color-brand-500: #1d4ed8;
+    --color-brand-600: #1e40af;
+    --color-brand-700: #1e3a8a;
+    --color-brand-800: #172554;
+    --color-teal-500: #0f766e;
+    --color-teal-700: #134e4a;
+}
+
+:root.dark.high-contrast {
+    --color-slate-200: #cad5e2;
+    --color-slate-300: #e2e8f0;
+    --color-slate-400: #f1f5f9;
+    --color-slate-500: #f1f5f9;
+    --color-slate-600: #fff;
+    --color-slate-700: #fff;
+    --color-slate-800: #fff;
+    --color-slate-900: #fff;
+    --color-brand-500: #bfdbfe;
+    --color-brand-600: #bfdbfe;
+    --color-brand-700: #dbeafe;
+    --color-brand-800: #eff6ff;
+    --color-brand-900: #fff;
+    --color-teal-500: #99f6e4;
+    --color-teal-700: #ccfbf1;
+}
+
+:root.high-contrast :focus-visible {
+    outline-width: 3px;
+}
+
+/* More line spacing */
+:root.spacing-wide {
+    --text-xs--line-height: 2;
+    --text-sm--line-height: 2;
+    --text-base--line-height: 2;
+    --text-lg--line-height: 1.9;
+}
+
+:root.spacing-wide body,
+:root.spacing-wide .cp-hint {
+    line-height: 2;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -7,15 +7,32 @@
     <meta name="description" content="Compare two job offers side by side with CareerPath Solutions: salary, total compensation, estimated take-home pay, benefits, work-life balance, career growth, and a five-year raise projection.">
     <meta name="theme-color" content="#ffffff">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <script>
+        // Apply saved display settings before the first paint so the page never flashes.
+        // display-settings.js owns these settings; keep the two in step.
+        (function () {
+            var root = document.documentElement, s = null;
+            try { s = JSON.parse(localStorage.getItem('careerpath-display-settings')); } catch (e) {}
+            if (!s || typeof s !== 'object') s = {};
+            var num = function (v) { return typeof v === 'number' && isFinite(v); };
+            var dark = s.theme ? s.theme === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            root.classList.toggle('dark', dark);
+            root.classList.toggle('high-contrast', s.highContrast === true);
+            root.classList.toggle('spacing-wide', s.wideSpacing === true);
+            if (num(s.shade)) root.style.setProperty('--shade', Math.min(100, Math.max(0, s.shade)));
+            if (num(s.textSize)) root.style.setProperty('--text-scale', Math.min(130, Math.max(90, s.textSize)) / 100);
+        })();
+    </script>
     <link rel="stylesheet" href="styles.css">
+    <script src="display-settings.js" defer></script>
 </head>
 <body class="flex min-h-screen flex-col">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-brand-700 focus:shadow-lg">Skip to main content</a>
 
     <header class="border-b border-slate-200 bg-linear-to-br from-brand-50 via-white to-teal-50">
         <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between border-b border-slate-200 py-4">
-                <a href="./" class="flex min-h-11 items-center gap-3 rounded-lg" aria-label="CareerPath Solutions home">
+            <div class="relative flex items-center justify-between gap-3 border-b border-slate-200 py-4">
+                <a href="./" class="flex min-h-11 min-w-0 items-center gap-3 rounded-lg" aria-label="CareerPath Solutions home">
                 <svg class="size-9 shrink-0" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
                     <rect width="32" height="32" rx="8" fill="#2563eb"/>
                     <path d="M7 23.5h5.5v-5h5v-5H23" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -23,6 +40,67 @@
                 </svg>
                     <span class="text-lg font-semibold tracking-tight text-slate-900">CareerPath <span class="font-medium text-brand-600">Solutions</span></span>
                 </a>
+                <button type="button" id="display-settings-toggle" aria-expanded="false" aria-controls="display-settings-panel" class="cp-btn-secondary shrink-0 gap-2 px-3">
+                    <svg class="size-5 text-brand-600" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 5.5h8M15 5.5h2M3 14.5h2M9 14.5h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="13" cy="5.5" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7" cy="14.5" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                    <span class="sr-only sm:not-sr-only">Display settings</span>
+                </button>
+
+                <section id="display-settings-panel" hidden aria-labelledby="display-settings-title" class="cp-card absolute top-full right-0 z-40 mt-2 w-full p-5 shadow-lg sm:w-96">
+                    <div class="flex items-start justify-between gap-3 pb-3">
+                        <div>
+                            <h2 id="display-settings-title" class="text-lg font-semibold text-slate-900">Display settings</h2>
+                            <p class="mt-1 text-sm text-slate-600">Changes apply right away and are saved on this device.</p>
+                        </div>
+                        <button type="button" id="display-settings-close" class="cp-icon-btn -mt-2" aria-label="Close display settings">
+                            <svg class="size-5" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="cp-setting">
+                        <span id="ds-theme-label" class="cp-label">Background</span>
+                        <div class="grid grid-cols-2 gap-2" role="group" aria-labelledby="ds-theme-label">
+                            <button type="button" id="ds-theme-light" class="cp-segment" aria-pressed="true">Light</button>
+                            <button type="button" id="ds-theme-dark" class="cp-segment" aria-pressed="false">Dark</button>
+                        </div>
+                    </div>
+
+                    <div class="cp-setting">
+                        <div class="flex items-baseline justify-between gap-3">
+                            <label for="ds-shade" class="cp-label">Background shade</label>
+                            <output id="ds-shade-value" for="ds-shade" class="text-sm text-slate-600">Light</output>
+                        </div>
+                        <input id="ds-shade" type="range" min="0" max="100" step="1" value="100" aria-describedby="ds-shade-help" class="cp-range">
+                        <div id="ds-shade-help" class="flex justify-between text-xs text-slate-600"><span>Darker</span><span>Lighter</span></div>
+                    </div>
+
+                    <div class="cp-setting">
+                        <div class="flex items-baseline justify-between gap-3">
+                            <label for="ds-text-size" class="cp-label">Text size</label>
+                            <output id="ds-text-size-value" for="ds-text-size" class="text-sm text-slate-600">100%</output>
+                        </div>
+                        <input id="ds-text-size" type="range" min="90" max="130" step="5" value="100" aria-describedby="ds-text-size-help" class="cp-range">
+                        <div id="ds-text-size-help" class="flex justify-between text-xs text-slate-600"><span>Smaller (90%)</span><span>Larger (130%)</span></div>
+                    </div>
+
+                    <div class="cp-setting flex items-center justify-between gap-4">
+                        <div>
+                            <label for="ds-contrast" class="text-sm font-semibold text-slate-900">High contrast</label>
+                            <p id="ds-contrast-help" class="text-xs text-slate-600">Stronger text, borders, and focus outlines.</p>
+                        </div>
+                        <span class="cp-switch"><input id="ds-contrast" type="checkbox" role="switch" aria-describedby="ds-contrast-help"><span aria-hidden="true"></span></span>
+                    </div>
+
+                    <div class="cp-setting flex items-center justify-between gap-4">
+                        <div>
+                            <label for="ds-spacing" class="text-sm font-semibold text-slate-900">More line spacing</label>
+                            <p id="ds-spacing-help" class="text-xs text-slate-600">Adds space between lines for easier reading.</p>
+                        </div>
+                        <span class="cp-switch"><input id="ds-spacing" type="checkbox" role="switch" aria-describedby="ds-spacing-help"><span aria-hidden="true"></span></span>
+                    </div>
+
+                    <button type="button" id="ds-reset" class="cp-btn-secondary mt-1 w-full">Reset display settings</button>
+                    <p id="ds-status" class="sr-only" role="status" aria-live="polite"></p>
+                </section>
             </div>
             <div class="max-w-3xl py-10 sm:py-14">
                 <h1 class="text-3xl font-bold tracking-tight text-balance text-slate-900 sm:text-4xl">Job Offer Evaluation Tool</h1>
@@ -439,7 +517,7 @@
             milestoneCounter += 1;
             const row = document.createElement('div');
             row.dataset.milestone = '';
-            row.className = 'grid grid-cols-[1fr_1fr_auto] items-end gap-3';
+            row.className = 'grid grid-cols-2 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]';
 
             const yearField = document.createElement('div');
             const yearLabel = document.createElement('label');
@@ -477,7 +555,7 @@
             removeButton.type = 'button';
             removeButton.textContent = 'Remove';
             removeButton.setAttribute('aria-label', 'Remove service-year raise');
-            removeButton.className = 'cp-btn-remove';
+            removeButton.className = 'cp-btn-remove col-span-2 justify-self-start sm:col-span-1';
             removeButton.addEventListener('click', () => {
                 row.remove();
                 updateLiveProjection();
